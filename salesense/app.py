@@ -15,8 +15,8 @@ app.permanent_session_lifetime = timedelta(days=30)
 app.config['UPLOAD_FOLDER'] = './uploads'
 os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
 
-DATA_FILE = 'local_storage.json'
-USERS_DB = {"admin@salessense.com": {"password": "admin123", "name": "System Administrator"}}
+# DATA_FILE = 'local_storage.json'
+# USERS_DB = {"admin@salessense.com": {"password": "admin123", "name": "System Administrator"}}
 
 # Global state to hold the Champion model after training
 SYSTEM_STATE = {
@@ -27,11 +27,6 @@ SYSTEM_STATE = {
     "required_inputs": 0
 }
 
-DEFAULT_PRODUCTS = [
-    {"id": 1, "name": "Stealth Cyber Obsidian Jacket", "price": 189.99, "image": "https://images.unsplash.com/photo-1551028719-00167b16eac5?w=500&q=80", "years": [2023, 2024, 2025, 2026], "sales_history": [420, 580, 710, 890]},
-    {"id": 2, "name": "Crimson Speedknit Runners", "price": 125.50, "image": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500&q=80", "years": [2023, 2024, 2025, 2026], "sales_history": [310, 490, 640, 720]},
-    {"id": 3, "name": "Matte Core Mechanical Keyboard", "price": 145.00, "image": "https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=500&q=80", "years": [2023, 2024, 2025, 2026], "sales_history": [890, 1050, 1210, 1430]}
-]
 
 def load_data():
     if not os.path.exists(DATA_FILE):
