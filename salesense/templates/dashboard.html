@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SalesSense | Workspace Console</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        :root { --canvas-bg: #ffffff; --ink-black: #111111; --scarlet: #dc2626; --panel-shading: #f9fafb; --border-tone: #e5e7eb; --lightbox-bg: #f8f9fa; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background-color: var(--canvas-bg); color: var(--ink-black); display: flex; flex-direction: column; min-height: 100vh; }
+        
+        header { display: flex; justify-content: space-between; align-items: center; padding: 1.25rem 5%; border-bottom: 1px solid var(--border-tone); background: #fff; }
+        header h1 { font-size: clamp(1.4rem, 2.5vw, 1.6rem); font-weight: 900; letter-spacing: -1px; }
+        header span { color: var(--scarlet); }
+        nav { display: flex; gap: 1.5rem; align-items: center; }
+        nav a { text-decoration: none; color: var(--ink-black); font-weight: 600; font-size: 0.9rem; transition: color 0.2s; }
+        nav a:hover { color: var(--scarlet); }
+        .logout-link { color: var(--scarlet); border: 1px solid var(--scarlet); padding: 0.4rem 0.8rem; border-radius: 4px; }
+        .logout-link:hover { background: var(--scarlet); color: #fff; }
+
+        .dashboard-container { padding: clamp(2rem, 5vw, 3rem) 5%; flex-grow: 1; display: flex; flex-direction: column; gap: 4rem; }
+        .section-headline { font-size: clamp(1.4rem, 3vw, 1.8rem); font-weight: 900; text-transform: uppercase; border-left: 5px solid var(--scarlet); padding-left: 1rem; margin-bottom: 2rem; }
+
+        .analysis-block, .comparison-matrix-grid { display: grid; gap: 2rem; align-items: stretch; }
+        .analysis-block { grid-template-columns: repeat(auto-fit, minmax(min(100%, 500px), 1fr)); }
+        .comparison-matrix-grid { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); margin-top: 1.5rem; }
+
+        .table-viewport { border: 1px solid var(--border-tone); border-radius: 6px; overflow-x: auto; background: #fff; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+        .data-matrix { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem; min-width: 600px; }
+        .data-matrix th { background: var(--ink-black); color: #fff; padding: 1rem; text-transform: uppercase; font-size: 0.75rem; }
+        .data-matrix td { padding: 1rem; border-bottom: 1px solid var(--border-tone); font-weight: 500; }
+        
+        .edit-input { width: 80px; padding: 0.4rem; border: 1px solid var(--ink-black); border-radius: 4px; font-weight: 700; color: var(--scarlet); }
+        .update-btn { background: var(--ink-black); color: #fff; border: none; padding: 0.4rem 0.8rem; border-radius: 4px; cursor: pointer; font-size: 0.75rem; font-weight: 700; margin-left: 0.5rem; }
+
+        .card-container { border: 1px solid var(--border-tone); border-radius: 6px; padding: clamp(1rem, 3vw, 2rem); background: #fff; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+        .primary-btn { background: var(--ink-black); color: #fff; border: none; padding: 0.8rem 1.5rem; font-weight: 700; text-transform: uppercase; cursor: pointer; border-radius: 4px; transition: 0.2s; width: 100%; margin-top: 1rem; }
+        .primary-btn:hover { background: var(--scarlet); }
+        
+        .input-label { font-weight: 700; display: block; margin-bottom: 0.5rem; text-transform: uppercase; font-size: 0.85rem; color: #444; }
+        .data-input { width: 100%; padding: 0.8rem; border: 1px solid var(--border-tone); border-radius: 4px; font-size: 1rem; margin-bottom: 1rem; background: #fff; }
+        .data-input:focus { outline: none; border-color: var(--ink-black); }
+        
+        .algo-card { border: 1px solid var(--border-tone); padding: 1.5rem; border-radius: 6px; background: var(--panel-shading); }
+        .algo-card h4 { font-size: 1.1rem; text-transform: uppercase; margin-bottom: 1rem; padding-bottom: 0.25rem; border-bottom: 2px solid var(--ink-black); }
+        .algo-card.accent { border-top: 4px solid var(--scarlet); }
+
+        .metrics-list { list-style: none; margin-top: 0.5rem; }
+        .metrics-list li { display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px dashed #ccc; font-size: 0.85rem; font-weight: 600; }
+        .metrics-list span { color: var(--scarlet); font-weight: 800; }
+
+        .winner-banner { background: #fef2f2; border: 1px solid var(--scarlet); border-left: 6px solid var(--scarlet); padding: 1.5rem; margin-top: 1.5rem; border-radius: 4px; display: none; }
+        .winner-banner h4 { color: var(--scarlet); font-size: 1.2rem; margin-bottom: 0.5rem; text-transform: uppercase; font-weight: 900; }
+        
+        .result-box { margin-top: 2rem; padding: 2rem; background: var(--panel-shading); border: 1px solid var(--border-tone); border-radius: 6px; text-align: center; display: none; }
+        .result-val { font-size: 3rem; font-weight: 900; color: var(--scarlet); margin: 1rem 0; }
+        .result-exp { font-size: 0.9rem; color: #555; line-height: 1.6; text-align: left; background: #fff; padding: 1.5rem; border: 1px solid var(--border-tone); border-radius: 4px; }
+
+        .chart-wrapper { position: relative; width: 100%; height: 400px; }
+        footer { background: var(--lightbox-bg); color: var(--ink-black); text-align: center; padding: 2rem 5%; border-top: 1px solid var(--border-tone); font-size: 0.9rem; font-weight: 500; margin-top: auto; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Workspace:<span>Studio</span></h1>
+        <nav><a href="/">Catalog</a><a href="/logout" class="logout-link">Terminate Session</a></nav>
+    </header>
+
+    <div class="dashboard-container">
+        <!-- Live Inventory Matrix -->
+        <section>
+            <h2 class="section-headline">Live Product Ledger</h2>
+            <div class="analysis-block">
+                <div class="table-viewport">
+                    <table class="data-matrix">
+                        <thead>
+                            <tr>
+                                <th>Item Specification</th>
+                                <th>2023</th>
+                                <th>2024</th>
+                                <th>2025</th>
+                                <th>Modify 2026 Volume</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for product in products %}
+                            <tr>
+                                <td style="font-weight: 700;">{{ product.name }}</td>
+                                <td>{{ product.sales_history[0] }}</td>
+                                <td>{{ product.sales_history[1] }}</td>
+                                <td>{{ product.sales_history[2] }}</td>
+                                <td style="display: flex; align-items: center;">
+                                    <input type="number" id="val_{{ product.id }}" class="edit-input" value="{{ product.sales_history[3] }}">
+                                    <button class="update-btn" onclick="updateRecord({{ product.id }}, 3)">Sync</button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-container">
+                    <h3 style="font-size: 1.1rem; text-transform: uppercase; font-weight: 800; border-bottom: 1px solid var(--border-tone); padding-bottom: 0.5rem; margin-bottom: 1rem;">Volume Map</h3>
+                    <div class="chart-wrapper"><canvas id="yearlyAggregationsCanvas"></canvas></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Deep Evaluation Engine -->
+        <section>
+            <h2 class="section-headline">1. Train & Optimize Algorithms</h2>
+            <div style="display: grid; grid-template-columns: 1fr; gap: 2rem;">
+                
+                <div class="card-container" style="background: var(--panel-shading)">
+                    <h3 style="font-size: 1.1rem; text-transform: uppercase; font-weight: 800; margin-bottom: 1rem;">Ingest Target CSV File</h3>
+                    <input type="file" id="datasetFileIO" accept=".csv" class="data-input" style="cursor: pointer;">
+                    <button class="primary-btn" id="trainBtn" onclick="executeTraining()">Train Models & Select Best Algorithm</button>
+                </div>
+
+                <div id="algorithmicDashboard" style="display: none;">
+                    <h3 style="font-size: 1.1rem; text-transform: uppercase; font-weight: 800; margin-bottom: 1rem;">Model Error Matrices</h3>
+                    
+                    <div class="comparison-matrix-grid">
+                        <div class="algo-card">
+                            <h4>Ridge Regression (L2)</h4>
+                            <p style="font-size: 0.8rem; color:#666; margin-bottom: 0.5rem;">Linear mapping utilizing L2 penalty to prevent coefficient overfitting:</p>
+                            <p style="font-size: 0.85rem; font-style: italic; margin-bottom:1rem;">$$\min_w ||Xw - y||_2^2 + \alpha||w||_2^2$$</p>
+                            <ul class="metrics-list">
+                                <li>Mean Absolute Error ($MAE$): <span id="rMae">-</span></li>
+                                <li>Mean Squared Error ($MSE$): <span id="rMse">-</span></li>
+                                <li>Root Mean Sq Error ($RMSE$): <span id="rRmse">-</span></li>
+                                <li>Accuracy Score ($R^2$): <span id="rR2">-</span></li>
+                            </ul>
+                        </div>
+
+                        <div class="algo-card accent">
+                            <h4>Gradient Boosting Regressor</h4>
+                            <p style="font-size: 0.8rem; color:#666; margin-bottom: 0.5rem;">Advanced sequential ensemble correcting previous residual errors:</p>
+                            <p style="font-size: 0.85rem; font-style: italic; margin-bottom:1rem;">$$F_m(x) = F_{m-1}(x) + \gamma_m h_m(x)$$</p>
+                            <ul class="metrics-list">
+                                <li>Mean Absolute Error ($MAE$): <span id="gbMae">-</span></li>
+                                <li>Mean Squared Error ($MSE$): <span id="gbMse">-</span></li>
+                                <li>Root Mean Sq Error ($RMSE$): <span id="gbRmse">-</span></li>
+                                <li>Accuracy Score ($R^2$): <span id="gbR2">-</span></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="winner-banner" id="winnerBanner">
+                        <h4>Champion Selected: <span id="winnerName"></span></h4>
+                        <p style="font-size: 0.9rem; font-weight: 600; color: #111;">System locked algorithm for predictions based on lowest validation $RMSE$.</p>
+                    </div>
+
+                    <div class="card-container" style="margin-top: 2rem;">
+                        <h3 style="font-size: 1.1rem; text-transform: uppercase; font-weight: 800; margin-bottom: 1rem;">Model Tracking: Actual vs Predicted (Test Subset)</h3>
+                        <div class="chart-wrapper"><canvas id="engineForecastCanvas"></canvas></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Manual Prediction Engine -->
+        <section id="manualPredictionSection" style="display: none;">
+            <h2 class="section-headline">2. Manual Prediction Engine</h2>
+            <div class="card-container">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem;">
+                    <div>
+                        <label class="input-label">Company Name</label>
+                        <input type="text" id="companyNameInput" class="data-input" placeholder="e.g., Nexus Dynamics">
+                    </div>
+                    <div>
+                        <label class="input-label">Product Identification</label>
+                        <input type="text" id="productNameInput" class="data-input" placeholder="e.g., Quantum Monitor v2">
+                    </div>
+                </div>
+
+                <label id="inputLabel" class="input-label">Enter Previous Years Sales (Comma Separated)</label>
+                <input type="text" id="customDataInput" class="data-input" placeholder="e.g., 1500, 1600, 1450, 1700, 1850">
+                <button class="primary-btn" onclick="predictOutcome()">Predict Exact Target Outcome</button>
+
+                <div class="result-box" id="predictionResultBox">
+                    <h4 style="text-transform: uppercase; letter-spacing: 1px; color: #111;" id="resultHeader">Predicted Future Volume</h4>
+                    
+                    <div style="margin-top: 1rem; font-weight: 700; color: var(--ink-black);">
+                        Model Accuracy ($R^2$): <span id="accuracyScoreDisplay" style="color: var(--scarlet); font-size: 1.2rem;"></span>
+                    </div>
+
+                    <div class="result-val" id="exactPrediction">0</div>
+                    
+                    <div class="chart-wrapper" style="height: 320px; margin: 2rem 0; border: 1px solid var(--border-tone); padding: 1rem; background: #fff;">
+                        <canvas id="manualPredictionCanvas"></canvas>
+                    </div>
+
+                    <div class="result-exp">
+                        <strong style="display: block; margin-bottom: 0.5rem; text-transform: uppercase; font-size: 0.8rem;">Analytical Explanation:</strong>
+                        <span id="explanationText"></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 SalesSense Artificial Intelligence Platform. Secure Admin Workspace.</p>
+    </footer>
+
+    <script>
+        let distChart = null;
+        let engineChartInstance = null;
+        let manualChartInstance = null;
+
+        function renderChart() {
+            const ctx = document.getElementById('yearlyAggregationsCanvas').getContext('2d');
+            const productLabels = [];
+            const data2023 = []; const data2024 = []; const data2025 = []; const data2026 = [];
+
+            {% for product in products %}
+                productLabels.push("{{ product.name }}");
+                data2023.push({{ product.sales_history[0] }});
+                data2024.push({{ product.sales_history[1] }});
+                data2025.push({{ product.sales_history[2] }});
+                data2026.push(parseInt(document.getElementById('val_{{ product.id }}').value) || 0);
+            {% endfor %}
+
+            if(distChart) distChart.destroy();
+            distChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: productLabels,
+                    datasets: [
+                        { label: '2023', data: data2023, backgroundColor: '#e4e4e7' },
+                        { label: '2024', data: data2024, backgroundColor: '#a1a1aa' },
+                        { label: '2025', data: data2025, backgroundColor: '#111111' },
+                        { label: '2026', data: data2026, backgroundColor: '#dc2626' }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false, indexAxis: 'y', scales: { x: { grid: { color: '#f3f4f6' } } } }
+            });
+        }
+        document.addEventListener("DOMContentLoaded", renderChart);
+
+        function updateRecord(productId, yearIndex) {
+            const newValue = document.getElementById(`val_${productId}`).value;
+            fetch(`/api/update-product/${productId}`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ new_value: newValue, year_index: yearIndex })
+            }).then(res => res.json()).then(data => { if(data.success) renderChart(); });
+        }
+
+        function executeTraining() {
+            const fileInput = document.getElementById('datasetFileIO');
+            const btn = document.getElementById('trainBtn');
+            if(fileInput.files.length === 0) { alert("Please select a valid CSV file."); return; }
+
+            btn.innerText = "Processing Matrices...";
+            const packet = new FormData();
+            packet.append('file', fileInput.files[0]);
+
+            fetch('/api/upload-dataset', { method: 'POST', body: packet })
+                .then(res => res.json())
+                .then(data => {
+                    btn.innerText = "Train Models & Select Best Algorithm";
+                    if(data.error) { alert(`Error: ${data.error}`); return; }
+
+                    document.getElementById('algorithmicDashboard').style.display = 'block';
+                    document.getElementById('manualPredictionSection').style.display = 'block';
+                    document.getElementById('inputLabel').innerText = `Enter exactly ${data.required_inputs} historical years (Comma Separated)`;
+                    
+                    // Populate Ridge Matrices
+                    document.getElementById('rMae').innerText = data.metrics.ridge.mae.toFixed(2);
+                    document.getElementById('rMse').innerText = data.metrics.ridge.mse.toFixed(2);
+                    document.getElementById('rRmse').innerText = data.metrics.ridge.rmse.toFixed(2);
+                    document.getElementById('rR2').innerText = data.metrics.ridge.r2.toFixed(4);
+
+                    // Populate Gradient Boosting Matrices
+                    document.getElementById('gbMae').innerText = data.metrics.gb.mae.toFixed(2);
+                    document.getElementById('gbMse').innerText = data.metrics.gb.mse.toFixed(2);
+                    document.getElementById('gbRmse').innerText = data.metrics.gb.rmse.toFixed(2);
+                    document.getElementById('gbR2').innerText = data.metrics.gb.r2.toFixed(4);
+
+                    document.getElementById('winnerBanner').style.display = 'block';
+                    document.getElementById('winnerName').innerText = data.winner;
+                    MathJax.typesetPromise();
+
+                    // Graph Actual vs Predicted 
+                    const chartData = data.chart_data;
+                    const labels = chartData.actual.map((_, i) => `Sample ${i+1}`);
+
+                    if(engineChartInstance) engineChartInstance.destroy();
+                    const canvasCtx = document.getElementById('engineForecastCanvas').getContext('2d');
+                    engineChartInstance = new Chart(canvasCtx, {
+                        type: 'line',
+                        data: {
+                            labels: labels,
+                            datasets: [
+                                { label: 'Actual Verified Sales', data: chartData.actual, borderColor: '#111111', backgroundColor: 'transparent', borderWidth: 4 },
+                                { label: 'Ridge Reg. Predictions', data: chartData.ridge_pred, borderColor: '#888', borderDash: [4, 4], backgroundColor: 'transparent', borderWidth: 2 },
+                                { label: 'Grad. Boost Predictions', data: chartData.gb_pred, borderColor: '#dc2626', borderDash: [6, 2], backgroundColor: 'transparent', borderWidth: 3 }
+                            ]
+                        },
+                        options: { responsive: true, maintainAspectRatio: false }
+                    });
+                })
+                .catch(err => { console.error(err); btn.innerText = "Training Failed"; alert("System error processing file."); });
+        }
+
+        function predictOutcome() {
+            const compName = document.getElementById('companyNameInput').value || 'Unknown Company';
+            const prodName = document.getElementById('productNameInput').value || 'Unknown Product';
+            const inputData = document.getElementById('customDataInput').value;
+
+            if(!inputData) { alert("Data entry missing. Please provide comma-separated values."); return; }
+
+            fetch('/api/custom-predict', {
+                method: 'POST', 
+                headers: { 'Content-Type': 'application/json' }, 
+                body: JSON.stringify({ 
+                    company_name: compName,
+                    product_name: prodName,
+                    data: inputData 
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if(data.error) { alert(data.error); return; }
+                
+                document.getElementById('predictionResultBox').style.display = 'block';
+                document.getElementById('resultHeader').innerText = `${data.company_name} - ${data.product_name} Target Projection`;
+                document.getElementById('exactPrediction').innerHTML = `${data.prediction.toLocaleString()} <span style="font-size:1.2rem; color:#111;">Units</span>`;
+                
+                // Format R2 accuracy score
+                document.getElementById('accuracyScoreDisplay').innerText = `${(data.accuracy_score * 100).toFixed(2)}%`;
+                
+                document.getElementById('explanationText').innerHTML = data.explanation;
+                MathJax.typesetPromise(); 
+
+                // Generate Manual Prediction Visual Graph
+                const histData = data.historical_data;
+                const labels = histData.map((_, i) => `Seq ${i+1}`);
+                labels.push("Target Forecast");
+
+                const plotData = [...histData, null];
+                const projectionData = Array(histData.length - 1).fill(null);
+                projectionData.push(histData[histData.length - 1], data.prediction);
+
+                if(manualChartInstance) manualChartInstance.destroy();
+                const ctx = document.getElementById('manualPredictionCanvas').getContext('2d');
+                manualChartInstance = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            { label: 'Historical Inputs', data: plotData, borderColor: '#111111', backgroundColor: '#111111', borderWidth: 3, pointRadius: 5 },
+                            { label: 'AI Target Prediction', data: projectionData, borderColor: '#dc2626', backgroundColor: '#dc2626', borderDash: [5, 5], borderWidth: 3, pointRadius: 6 }
+                        ]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, scales: { y: { grid: { color: '#f3f4f6' } } } }
+                });
+            })
+            .catch(err => console.error("Prediction Error:", err));
+        }
+    </script>
+</body>
+</html>

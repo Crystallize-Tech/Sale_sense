@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SalesSense | Control Access</title>
+    <style>
+        :root {
+            --bg-canvas: #ffffff;
+            --text-dark: #111111;
+            --crimson: #dc2626;
+            --border-line: #e4e4e7;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, sans-serif; }
+        body { background: var(--bg-canvas); color: var(--text-dark); display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 1.5rem; }
+        
+        .auth-wrapper { width: 100%; max-width: 420px; border: 2px solid var(--text-dark); padding: 2.5rem; background: #fff; }
+        .tabs { display: flex; margin-bottom: 2rem; border-bottom: 1px solid var(--border-line); }
+        .tab-trigger { flex: 1; text-align: center; padding: 0.75rem; font-weight: 700; cursor: pointer; border: none; background: transparent; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 1px; }
+        .tab-trigger.active { border-bottom: 3px solid var(--crimson); color: var(--crimson); }
+        
+        .input-group { margin-bottom: 1.25rem; }
+        .input-group label { display: block; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; margin-bottom: 0.5rem; letter-spacing: 0.5px; }
+        .input-group input { width: 100%; padding: 0.75rem; border: 1px solid var(--text-dark); outline: none; font-size: 1rem; }
+        .input-group input:focus { border-color: var(--crimson); }
+        
+        .submit-btn { width: 100%; background: var(--text-dark); color: #fff; border: none; padding: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; cursor: pointer; transition: background 0.2s; margin-top: 1rem; }
+        .submit-btn:hover { background: var(--crimson); }
+        
+        .error-banner { background: #fef2f2; border-left: 4px solid var(--crimson); color: var(--crimson); padding: 0.75rem; font-size: 0.85rem; font-weight: 600; margin-bottom: 1.5rem; }
+        .hint-box { margin-top: 1.5rem; padding: 0.75rem; background: #f4f4f5; font-size: 0.8rem; border: 1px dashed #ccc; }
+    </style>
+</head>
+<body>
+
+    <div class="auth-wrapper">
+        <div style="text-align: center; margin-bottom: 1.5rem;">
+            <h2 style="font-weight: 900; font-size: 1.8rem; letter-spacing: -1px;">Sales<span style="color: var(--crimson)">Sense</span> Gateway</h2>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-trigger active" id="loginTab" onclick="toggleView('login')">Sign In</button>
+            <button class="tab-trigger" id="signupTab" onclick="toggleView('signup')">Register</button>
+        </div>
+
+        {% if error %}
+            <div class="error-banner">{{ error }}</div>
+        {% endif %}
+
+        <form method="POST" action="/auth">
+            <input type="hidden" name="action" id="actionField" value="login">
+            
+            <div class="input-group hidden" id="nameFieldGroup" style="display: none;">
+                <label>Full Name</label>
+                <input type="text" name="name" placeholder="Alex Mercer">
+            </div>
+            
+            <div class="input-group">
+                <label>Email Address</label>
+                <input type="email" name="email" required placeholder="admin@salessense.com">
+            </div>
+            
+            <div class="input-group">
+                <label>Password Reference</label>
+                <input type="password" name="password" required placeholder="••••••••">
+            </div>
+            
+            <button type="submit" class="submit-btn" id="submitActionBtn">Authenticate Session</button>
+        </form>
+
+        <div class="hint-box" id="demoHint">
+            <strong>System Default Sandbox Profile:</strong><br>
+            User ID: <code style="color: var(--crimson)">admin@salessense.com</code><br>
+            Password: <code style="color: var(--crimson)">admin123</code>
+        </div>
+    </div>
+
+    <script>
+        function toggleView(mode) {
+            const actionField = document.getElementById('actionField');
+            const nameFieldGroup = document.getElementById('nameFieldGroup');
+            const loginTab = document.getElementById('loginTab');
+            const signupTab = document.getElementById('signupTab');
+            const submitActionBtn = document.getElementById('submitActionBtn');
+            const demoHint = document.getElementById('demoHint');
+
+            if(mode === 'signup') {
+                actionField.value = 'signup';
+                nameFieldGroup.style.display = 'block';
+                loginTab.classList.remove('active');
+                signupTab.classList.add('active');
+                submitActionBtn.innerText = 'Create Developer Profile';
+                demoHint.style.display = 'none';
+            } else {
+                actionField.value = 'login';
+                nameFieldGroup.style.display = 'none';
+                loginTab.classList.add('active');
+                signupTab.classList.remove('active');
+                submitActionBtn.innerText = 'Authenticate Session';
+                demoHint.style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>
